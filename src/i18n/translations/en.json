@@ -44,6 +44,7 @@
         "chartGroup": "Group {{ letter }}"
     },
     "folder": {
+        "openReadme": "Open README.md",
         "actions": "Actions",
         "sortBy": "Sort by",
         "sortName": "Name",

@@ -44,6 +44,7 @@
         "chartGroup": "{{ letter }} taldea"
     },
     "folder": {
+        "openReadme": "Ireki README.md",
         "actions": "Ekintzak",
         "sortBy": "Ordenatu honen arabera",
         "sortName": "Izena",

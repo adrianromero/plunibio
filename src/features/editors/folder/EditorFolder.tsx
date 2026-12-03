@@ -23,6 +23,7 @@ import { Dynamic } from "solid-js/web";
 import { sortFolderEntries } from "./FolderSorting";
 import { nextFolderSort } from "@/preferences/FolderSortPreferences";
 import EditorFolderSidebar from "./EditorFolderSidebar";
+import WorkspaceProperties, { README_FILENAME } from "./WorkspaceProperties";
 import CreateEntryDialog from "./CreateEntryDialog";
 import { newFileContent } from "./NewFileTemplates";
 import MessageView from "@/shared/errors/MessageView";
@@ -171,6 +172,15 @@ export function EditorFolder(): JSX.Element {
                             <div class={styles.folderError}>{directoryResult()?.error}</div>
                         </Match>
                         <Match when={directoryResult()?.entries}>
+                            <Show when={filename() === ""}>
+                                <WorkspaceProperties
+                                    basepath={basepath()}
+                                    hasReadme={directoryResult()?.entries?.some(
+                                        (entry) => entry.kind === "file" && entry.name === README_FILENAME
+                                    ) ?? false}
+                                    onOpen={() => void loadFilename(README_FILENAME)}
+                                />
+                            </Show>
                             <Show
                                 when={(directoryResult()?.entries?.length ?? 0) > 0}
                                 fallback={

@@ -23,6 +23,7 @@ const hideSpinnerMock = vi.hoisted(() => vi.fn());
 const setSpinnerParamsMock = vi.hoisted(() => vi.fn());
 const showAppMessageMock = vi.hoisted(() => vi.fn(async () => undefined));
 const loadFilenameMock = vi.hoisted(() => vi.fn(async () => undefined));
+let folderPath: string;
 let reloadFile: ReloadFileHandler | null;
 let createEntryShortcut: CreateEntryHandler | null;
 let folderSort: Accessor<FolderSort>;
@@ -37,7 +38,7 @@ vi.mock("@/app/AppContext", () => ({
     useAppContext: () => ({
         main: {
             basepath: () => "/notes",
-            filename: () => "docs",
+            filename: () => folderPath,
             loadFilename: loadFilenameMock,
             showAppMessage: showAppMessageMock,
             setCreateEntry: (handler: CreateEntryHandler | null) => {
@@ -100,6 +101,7 @@ describe("EditorFolder", () => {
     let dispose: (() => void) | undefined;
 
     beforeEach(() => {
+        folderPath = "docs";
         reloadFile = null;
         createEntryShortcut = null;
         window.localStorage.removeItem("plunibio.folderSort");
@@ -127,6 +129,66 @@ describe("EditorFolder", () => {
         loadFilenameMock.mockClear();
         document.body.replaceChildren();
         window.localStorage.removeItem("plunibio.folderSort");
+    });
+
+    it.each([
+        { content: undefined, title: "notes", description: "description", tags: [] },
+        { content: "# README", title: "notes", description: "description", tags: [] },
+        { content: "---\ntitle: Atlas\n---", title: "Atlas", description: "description", tags: [] },
+        {
+            content: "---\ntitle: Atlas\ndescription: |-\n  Line one\n  Line two\ntags: [maps, travel]\n---",
+            title: "Atlas", description: "Line one\nLine two", tags: ["maps", "travel"],
+        },
+    ])("shows root properties and opens README.md for $content", async ({ content, title, description, tags }) => {
+        folderPath = "";
+        invokeMock.mockResolvedValueOnce(content === undefined ? [] : [fileEntry("README.md")])
+            .mockResolvedValueOnce({ content });
+        const root = document.createElement("div");
+        document.body.append(root);
+        dispose = render(() => <EditorFolder />, root);
+
+        await vi.waitFor(() => expect(root.querySelector("h1")?.textContent).toBe(title));
+        const card = root.querySelector("h1")!.parentElement!;
+        expect(card.querySelector("p")?.textContent).toBe(description);
+        expect(Array.from(card.querySelectorAll("li"), (tag) => tag.textContent)).toEqual(tags);
+        expect(invokeMock.mock.calls.map(([command]) => command)).toEqual(
+            content === undefined ? ["list_directory"] : ["list_directory", "read_file"]
+        );
+        card.querySelector("button")!.click();
+        expect(loadFilenameMock).toHaveBeenCalledWith("README.md");
+    });
+
+    it("shows a local spinner and keeps README.md accessible while its properties load", async () => {
+        folderPath = "";
+        let finishRead!: (file: { content: string }) => void;
+        const pendingRead = new Promise((resolve) => { finishRead = resolve; });
+        invokeMock.mockResolvedValueOnce([fileEntry("README.md")]).mockReturnValueOnce(pendingRead);
+        const root = document.createElement("div");
+        document.body.append(root);
+        dispose = render(() => <EditorFolder />, root);
+
+        const status = await vi.waitFor(() => {
+            const element = root.querySelector('[role="status"]');
+            expect(element?.querySelector("svg")).toBeTruthy();
+            return element!;
+        });
+        const card = status.parentElement!;
+        expect(card.querySelector("h1, p, ul")).toBeNull();
+        card.querySelector("button")!.click();
+        expect(loadFilenameMock).toHaveBeenCalledWith("README.md");
+
+        finishRead({ content: "---\ntitle: Atlas\n---" });
+        await vi.waitFor(() => expect(card.querySelector("h1")?.textContent).toBe("Atlas"));
+        expect(card.contains(status)).toBe(false);
+    });
+
+    it("skips workspace properties for a subfolder with its own README.md", async () => {
+        invokeMock.mockResolvedValueOnce([fileEntry("README.md")]);
+        const root = document.createElement("div");
+        dispose = render(() => <EditorFolder />, root);
+        await vi.waitFor(() => expect(root.textContent).toContain("README.md"));
+        expect(root.querySelector("h1")).toBeNull();
+        expect(invokeMock).toHaveBeenCalledTimes(1);
     });
 
     it("sorts immediately, toggles exclusively, and restores the saved order on remount", async () => {
