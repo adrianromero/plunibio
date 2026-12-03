@@ -238,6 +238,29 @@ describe("EditorFolder", () => {
         expect(sortButton("size").getAttribute("data-sort-direction")).toBe("desc");
     });
 
+    it("shows a directory listing error in MessageView and retries from the card", async () => {
+        invokeMock.mockRejectedValueOnce(new Error("Unable to list directory"));
+        const root = document.createElement("div");
+        document.body.append(root);
+        dispose = render(() => <EditorFolder />, root);
+
+        const card = () => root.querySelector('[data-testid="message-view"][data-message-kind="error"]');
+        await vi.waitFor(() => expect(card()?.textContent).toContain("errors.unknown"));
+        const button = card()!.querySelector("button")!;
+        expect(button.textContent).toBe("toolbar.reload");
+        button.click();
+
+        await vi.waitFor(() => {
+            expect(root.querySelector('[data-testid="folder-entry"]')?.textContent).toContain("visible.md");
+        });
+        expect(card()).toBeNull();
+        expect(invokeMock).toHaveBeenNthCalledWith(2, "list_directory", {
+            basepath: "/notes",
+            filename: "docs",
+            showHidden: false,
+        });
+    });
+
     it("reloads the directory when the hidden files preference changes", async () => {
         const root = document.createElement("div");
         document.body.append(root);

@@ -4,6 +4,7 @@
  */
 
 import { createSignal, For, Show, type JSX } from "solid-js";
+import { useAppContext } from "@/app/AppContext";
 import {
     binaryFileStorage,
     createFileEditorController,
@@ -157,6 +158,7 @@ export function EditorImage(): JSX.Element {
     let markModified = (): void => undefined;
 
     const { t } = useI18N();
+    const { editor: { reloadFile } } = useAppContext();
     const [settings, setSettings] = createSignal<ImageSettings>({ ...defaultSettings });
     const [zoom, setZoom] = createSignal(1);
     const [panX, setPanX] = createSignal(0);
@@ -280,6 +282,10 @@ export function EditorImage(): JSX.Element {
         const current = state();
         return current.status === "error" ? current.message : null;
     };
+    const reloadAction = () => {
+        const reload = reloadFile();
+        return reload ? { label: t("toolbar.reload"), run: reload } : undefined;
+    };
     const editorDisabled = (): boolean => state().status !== "ready";
     const applyPreset = (name: PresetName): void => {
         setSettings({ ...defaultSettings, ...presets[name] });
@@ -311,7 +317,7 @@ export function EditorImage(): JSX.Element {
     return (
         <section class={styles.studio} data-testid="image-view">
             <Show when={error()}>
-                <MessageView>{error() ?? t("errors.unknown")}</MessageView>
+                <MessageView action={reloadAction()}>{error() ?? t("errors.unknown")}</MessageView>
             </Show>
             <div
                 ref={viewportRef}

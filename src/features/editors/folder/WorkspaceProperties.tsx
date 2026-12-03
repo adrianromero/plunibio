@@ -9,6 +9,7 @@ import { textFileStorage } from "@/app/FileEditorController";
 import { splitMarkdownFrontmatter } from "@/features/editors/markdown/MarkdownFrontmatter";
 import { useI18N } from "@/i18n/Localization";
 import { formatPathForDisplay } from "@/shared/paths/PathPresentation";
+import CardAction from "@/shared/ui/CardAction";
 import { SpinnerIcon } from "@/shared/ui/SpinnerPanel";
 import styles from "./EditorFolder.module.css";
 
@@ -63,9 +64,7 @@ export default function WorkspaceProperties(props: {
                     </ul>
                 </Show>
             </Show>
-            <button type="button" class="stdButton small" onClick={props.onOpen}>
-                {t("folder.openReadme")}
-            </button>
+            <CardAction label={t("folder.openReadme")} run={props.onOpen} />
         </section>
     );
 }

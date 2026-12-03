@@ -8,17 +8,13 @@ import styles from "./MessageView.module.css";
 import { Dynamic } from "solid-js/web";
 import { messagesinfo, type MessageInfoKind, type MessageInfo } from "./messagesinfo";
 import { useI18N } from "@/i18n/Localization";
+import CardAction, { type CardActionProps } from "@/shared/ui/CardAction";
 
 type MessageViewProps = {
     children: JSX.Element;
     info?: MessageInfoKind;
     testId?: string;
-    action?: {
-        label: string;
-        run: () => void | Promise<void>;
-        disabled?: boolean;
-        testId?: string;
-    };
+    action?: CardActionProps;
 };
 
 export function MessageView(props: MessageViewProps): JSX.Element {
@@ -39,17 +35,7 @@ export function MessageView(props: MessageViewProps): JSX.Element {
                     <div class={styles.title}>{t(info().literal)}</div>
                     <div>{props.children}</div>
                 </div>
-                <Show when={props.action}>{(action) => (
-                    <button
-                        type="button"
-                        class="stdButton"
-                        data-testid={action().testId}
-                        disabled={action().disabled}
-                        onClick={() => void action().run()}
-                    >
-                        {action().label}
-                    </button>
-                )}</Show>
+                <Show when={props.action}>{(action) => <CardAction {...action()} />}</Show>
             </div>
         </section>
     );

@@ -168,13 +168,17 @@ export function EditorFolder(): JSX.Element {
 
     return (
         <section class={styles.studio} data-testid="folder-view">
-            <div class="scrollingView">
-                <Show when={!directoryResult.loading}>
-                    <Switch>
-                        <Match when={directoryResult()?.error}>
-                            <div class={styles.folderError}>{directoryResult()?.error}</div>
-                        </Match>
-                        <Match when={directoryResult()?.entries}>
+            <Show when={!directoryResult.loading}>
+                <Switch>
+                    <Match when={directoryResult()?.error}>
+                        {(message) => (
+                            <MessageView action={{ label: t("toolbar.reload"), run: reloadDirectory }}>
+                                {message()}
+                            </MessageView>
+                        )}
+                    </Match>
+                    <Match when={directoryResult()?.entries}>
+                        <div class="scrollingView">
                             <Show when={filename() === ""}>
                                 <WorkspaceProperties
                                     basepath={basepath()}
@@ -234,10 +238,10 @@ export function EditorFolder(): JSX.Element {
                                     </ul>
                                 </div>
                             </Show>
-                        </Match>
-                    </Switch>
-                </Show>
-            </div>
+                        </div>
+                    </Match>
+                </Switch>
+            </Show>
             <EditorFolderSidebar
                 disabled={directoryResult.loading || !directoryResult()?.entries}
                 onCreate={openCreateDialog}
