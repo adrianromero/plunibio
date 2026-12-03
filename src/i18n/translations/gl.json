@@ -6,6 +6,21 @@
         "loading": "Cargando {{ filename }}...",
         "saving": "Gardando {{ filename }}..."
     },
+    "table": {
+        "newRow": "Fila nova",
+        "missingValue": "Falta o valor.",
+        "selectOption": "Escolle unha opción",
+        "expectedFormat": "Introduce un valor como {{ example }}.",
+        "expected": {
+            "string": "Agardábase texto.",
+            "number": "Agardábase un número.",
+            "boolean": "Agardábase un valor booleano.",
+            "date": "Agardábase unha data co formato AAAA-MM-DD.",
+            "datetime": "Agardábanse unha data e unha hora co formato AAAA-MM-DDTHH:mm:ss.",
+            "enum": "Agardábase unha das opcións da lista."
+        },
+        "replacementRejected": "Celas omitidas porque a substitución non coincide co tipo da columna: {{ count }}."
+    },
     "toolbar": {
         "print": "Imprimir…",
         "showSource": "Mostrar código fonte",
@@ -46,6 +61,8 @@
     "folder": {
         "openReadme": "Abrir README.md",
         "actions": "Accións",
+        "create": "Crear",
+        "sort": "Ordenar",
         "sortBy": "Ordenar por",
         "sortName": "Nome",
         "sortSize": "Tamaño",
@@ -61,7 +78,9 @@
         "newText": "Novo ficheiro de texto",
         "newDiagram": "Novo diagrama",
         "newChart": "Novo gráfico",
+        "newTable": "Novo ficheiro de táboa",
         "newOther": "Outro ficheiro novo",
+        "table": "Táboa",
         "root": "Inicio",
         "loading": "Cargando {{ path }}...",
         "empty": "Este cartafol está baleiro",
@@ -253,6 +272,11 @@
         "unknown": "Erro descoñecido",
         "loadFileFailed": "Non se puido cargar o ficheiro.",
         "renderViewFailed": "Non se puido xerar a vista do documento.",
+        "invalidCsv": "Non se puido ler este CSV como táboa. Revisa a súa sintaxe na vista de código fonte.",
+        "invalidJsonTable": "Este ficheiro debe conter unha matriz JSON de obxectos. Revisa a vista de código fonte.",
+        "invalidJsonlTable": "A liña {{ line }} debe conter un obxecto JSON. Revisa a vista de código fonte.",
+        "noTableColumns": "Esta táboa non ten columnas.",
+        "invalidTableMetadata": "Non se puideron ler metadatos de táboa válidos en {{ filename }}.",
         "unsupportedPathType": "Tipo de ruta non compatible: {{ filename }}"
     },
     "backendErrors": {

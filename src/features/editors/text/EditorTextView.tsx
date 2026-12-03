@@ -114,6 +114,7 @@ export function EditorTextView(props: EditorTextViewProps): JSX.Element {
         sourceScrollRef.scrollTop = 0;
         sourceScrollRef.scrollLeft = 0;
     };
+    const getSource = (): string | null => editorView?.state.doc.toString() ?? null;
     const replaceView = async (content: string): Promise<void> => {
         if (!view) return;
         const version = generation;
@@ -151,10 +152,11 @@ export function EditorTextView(props: EditorTextViewProps): JSX.Element {
         }
     };
     const adapter: FileEditorAdapter = {
+        flushEdits: () => { if (!sourceMode()) view?.flushEdits?.(); },
         getContent: async () => {
             await pendingSwitch;
             return sourceMode()
-                ? editorView?.state.doc.toString() ?? null
+                ? getSource()
                 : viewError() ? viewContent : await view?.getContent() ?? null;
         },
         replaceContent: async (content, filename, onModified) => {
@@ -191,13 +193,14 @@ export function EditorTextView(props: EditorTextViewProps): JSX.Element {
         const currentView = view;
         const version = generation;
         const wasSource = sourceMode();
+        if (!wasSource) currentView.flushEdits?.();
         setSwitching(true);
         pendingSwitch = (async () => {
             // Install the pending promise before preparing the destination editor.
             await Promise.resolve();
             try {
                 if (wasSource) {
-                    await replaceView(editorView?.state.doc.toString() ?? "");
+                    await replaceView(getSource() ?? "");
                 } else {
                     const content = viewEdited && !viewError() ? await currentView.getContent() : viewContent;
                     if (content === null) throw new Error("The view has no document content");

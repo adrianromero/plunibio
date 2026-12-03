@@ -6,6 +6,21 @@
         "loading": "Loading {{ filename }}...",
         "saving": "Saving {{ filename }}..."
     },
+    "table": {
+        "newRow": "New row",
+        "missingValue": "Value missing.",
+        "selectOption": "Choose an option",
+        "expectedFormat": "Enter a value like {{ example }}.",
+        "expected": {
+            "string": "Expected text.",
+            "number": "Expected a number.",
+            "boolean": "Expected a boolean.",
+            "date": "Expected a date in YYYY-MM-DD format.",
+            "datetime": "Expected a date and time in YYYY-MM-DDTHH:mm:ss format.",
+            "enum": "Expected one of the listed options."
+        },
+        "replacementRejected": "Cells skipped because the replacement did not match the column type: {{ count }}."
+    },
     "toolbar": {
         "print": "Print…",
         "showSource": "Show source code",
@@ -46,6 +61,8 @@
     "folder": {
         "openReadme": "Open README.md",
         "actions": "Actions",
+        "create": "Create",
+        "sort": "Sort",
         "sortBy": "Sort by",
         "sortName": "Name",
         "sortSize": "Size",
@@ -61,7 +78,9 @@
         "newText": "New text file",
         "newDiagram": "New diagram",
         "newChart": "New chart",
+        "newTable": "New table file",
         "newOther": "Other new file",
+        "table": "Table",
         "root": "Home",
         "loading": "Loading {{ path }}...",
         "empty": "This folder is empty",
@@ -253,6 +272,11 @@
         "unknown": "Unknown error",
         "loadFileFailed": "The file could not be loaded.",
         "renderViewFailed": "The document view could not be generated.",
+        "invalidCsv": "This CSV could not be read as a table. Check its syntax in the source view.",
+        "invalidJsonTable": "This file must contain a JSON array of objects. Check the source view.",
+        "invalidJsonlTable": "Line {{ line }} must contain a JSON object. Check the source view.",
+        "noTableColumns": "This table has no columns.",
+        "invalidTableMetadata": "Could not read valid table metadata from {{ filename }}.",
         "unsupportedPathType": "Unsupported path type: {{ filename }}"
     },
     "backendErrors": {

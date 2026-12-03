@@ -6,6 +6,21 @@
         "loading": "{{ filename }} kargatzen...",
         "saving": "{{ filename }} gordetzen..."
     },
+    "table": {
+        "newRow": "Errenkada berria",
+        "missingValue": "Balioa falta da.",
+        "selectOption": "Aukeratu aukera bat",
+        "expectedFormat": "Sartu {{ example }} bezalako balio bat.",
+        "expected": {
+            "string": "Testua espero zen.",
+            "number": "Zenbaki bat espero zen.",
+            "boolean": "Balio boolear bat espero zen.",
+            "date": "AAAA-MM-DD formatuko data bat espero zen.",
+            "datetime": "AAAA-MM-DDTHH:mm:ss formatuko data eta ordua espero ziren.",
+            "enum": "Zerrendako aukeretako bat espero zen."
+        },
+        "replacementRejected": "Ordezko balioa zutabearen motarekin bat ez datorrelako saltatutako gelaxkak: {{ count }}."
+    },
     "toolbar": {
         "print": "Inprimatu…",
         "showSource": "Erakutsi iturburu-kodea",
@@ -46,6 +61,8 @@
     "folder": {
         "openReadme": "Ireki README.md",
         "actions": "Ekintzak",
+        "create": "Sortu",
+        "sort": "Ordenatu",
         "sortBy": "Ordenatu honen arabera",
         "sortName": "Izena",
         "sortSize": "Tamaina",
@@ -61,7 +78,9 @@
         "newText": "Testu-fitxategi berria",
         "newDiagram": "Diagrama berria",
         "newChart": "Grafiko berria",
+        "newTable": "Taula-fitxategi berria",
         "newOther": "Bestelako fitxategi berria",
+        "table": "Taula",
         "root": "Hasiera",
         "loading": "{{ path }} kargatzen...",
         "empty": "Karpeta hau hutsik dago",
@@ -253,6 +272,11 @@
         "unknown": "Errore ezezaguna",
         "loadFileFailed": "Ezin izan da fitxategia kargatu.",
         "renderViewFailed": "Ezin izan da dokumentuaren ikuspegia sortu.",
+        "invalidCsv": "Ezin izan da CSV hau taula gisa irakurri. Egiaztatu sintaxia iturburu-kodearen ikuspegian.",
+        "invalidJsonTable": "Fitxategi honek objektuen JSON array bat izan behar du. Begiratu iturburu-kodearen ikuspegia.",
+        "invalidJsonlTable": "{{ line }} lerroak JSON objektu bat izan behar du. Begiratu iturburu-kodearen ikuspegia.",
+        "noTableColumns": "Taula honek ez du zutaberik.",
+        "invalidTableMetadata": "Ezin izan dira baliozko taula-metadatuak irakurri {{ filename }} fitxategian.",
         "unsupportedPathType": "Onartzen ez den bide mota: {{ filename }}"
     },
     "backendErrors": {
