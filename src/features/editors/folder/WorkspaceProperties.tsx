@@ -11,6 +11,7 @@ import { useI18N } from "@/i18n/Localization";
 import { formatPathForDisplay } from "@/shared/paths/PathPresentation";
 import CardAction from "@/shared/ui/CardAction";
 import { SpinnerIcon } from "@/shared/ui/SpinnerPanel";
+import { workspaceReadmeContent } from "./NewFileTemplates";
 import styles from "./EditorFolder.module.css";
 
 export const README_FILENAME = "README.md";
@@ -37,7 +38,7 @@ async function readProperties(basepath: string) {
 export default function WorkspaceProperties(props: {
     basepath: string;
     hasReadme: boolean;
-    onOpen: () => void;
+    onOpen: (initialContent: string) => void;
 }): JSX.Element {
     const { t } = useI18N();
     const [properties] = createResource(() => props.hasReadme && props.basepath, readProperties);
@@ -64,7 +65,7 @@ export default function WorkspaceProperties(props: {
                     </ul>
                 </Show>
             </Show>
-            <CardAction label={t("folder.openReadme")} run={props.onOpen} />
+            <CardAction label={t("folder.openReadme")} run={() => props.onOpen(workspaceReadmeContent(directoryName()))} />
         </section>
     );
 }

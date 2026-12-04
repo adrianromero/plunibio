@@ -60,7 +60,8 @@ export type AppContextValues = {
         showAbout: () => void;
         filename: Accessor<string>;
         setFilename: Setter<string>;
-        loadFilename: (filename: string) => Promise<void>;
+        loadFilename: (filename: string, initialContent?: string) => Promise<void>;
+        getNewFileContent: (basepath: string, filename: string) => string | undefined;
         loadFilenameAfterMutation: (filename: string) => Promise<void>;
         renameEntry: Accessor<RenameEntryHandler | null>;
         setRenameEntry: (handler: RenameEntryHandler | null) => void;
@@ -135,6 +136,11 @@ export function AppProvider(props: {
     const { t } = useI18N();
     const [basepath, setBasepath] = createSignal(props.initialBasepath);
     const [filename, setFilename] = createSignal(props.initialFilename);
+    let newFileDraft: { basepath: string; filename: string; content: string } | undefined;
+    const getNewFileContent = (draftBasepath: string, draftFilename: string): string | undefined =>
+        newFileDraft?.basepath === draftBasepath && newFileDraft.filename === draftFilename
+            ? newFileDraft.content
+            : undefined;
 
     createEffect(() => {
         const title = `Plunibio - ${formatPathForDisplay(basepath())}`;
@@ -431,6 +437,7 @@ export function AppProvider(props: {
                 basepath: nextBasepath,
             });
             setOnunload(null);
+            newFileDraft = undefined;
             batch(() => {
                 setBasepath(config.basepath);
                 setFilename(config.filename);
@@ -446,7 +453,10 @@ export function AppProvider(props: {
         }
     };
 
-    const commitFilename = async (nextFilename: string): Promise<void> => {
+    const commitFilename = async (nextFilename: string, initialContent?: string): Promise<void> => {
+        newFileDraft = initialContent === undefined
+            ? undefined
+            : { basepath: basepath(), filename: nextFilename, content: initialContent };
         setFilename(nextFilename);
         try {
             await invoke("set_current_filename", { filename: nextFilename });
@@ -455,7 +465,7 @@ export function AppProvider(props: {
         }
     };
 
-    const loadFilename = async (nextFilename: string): Promise<void> => {
+    const loadFilename = async (nextFilename: string, initialContent?: string): Promise<void> => {
         try {
             await onunload()?.();
             setOnunload(null);
@@ -471,7 +481,7 @@ export function AppProvider(props: {
             }
             setOnunload(null);
         }
-        await commitFilename(nextFilename);
+        await commitFilename(nextFilename, initialContent);
     };
 
     const loadFilenameAfterMutation = async (nextFilename: string): Promise<void> => {
@@ -532,6 +542,7 @@ export function AppProvider(props: {
                     filename,
                     setFilename,
                     loadFilename,
+                    getNewFileContent,
                     loadFilenameAfterMutation,
                     renameEntry,
                     setRenameEntry,

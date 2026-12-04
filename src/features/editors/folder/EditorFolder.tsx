@@ -185,7 +185,7 @@ export function EditorFolder(): JSX.Element {
                                     hasReadme={directoryResult()?.entries?.some(
                                         (entry) => entry.kind === "file" && entry.name === README_FILENAME
                                     ) ?? false}
-                                    onOpen={() => void loadFilename(README_FILENAME)}
+                                    onOpen={(initialContent) => void loadFilename(README_FILENAME, initialContent)}
                                 />
                             </Show>
                             <Show

@@ -61,7 +61,8 @@ export const binaryFileStorage: FileEditorStorage<number[]> = {
 export function createFileEditorController<Content = string>(
     editorName: string,
     adapter: FileEditorAdapter<Content>,
-    storage: FileEditorStorage<Content>
+    storage: FileEditorStorage<Content>,
+    getNewFileContent?: (basepath: string, filename: string) => Content | undefined
 ): FileEditorController {
     const { t } = useI18N();
     const {
@@ -182,6 +183,7 @@ export function createFileEditorController<Content = string>(
         try {
             const result = await storage.read(currentBasepath, currentFilename);
             if (loadId !== activeLoad) return false;
+            const initialContent = result.isNew ? getNewFileContent?.(currentBasepath, currentFilename) : undefined;
 
             let applied = false;
             const replaceTask = replacementQueue.then(async () => {
@@ -191,7 +193,7 @@ export function createFileEditorController<Content = string>(
                 // after this load began. Reset once more immediately before applying
                 // the current content.
                 await adapter.destroy();
-                await adapter.replaceContent(result.content, currentFilename, () => {
+                await adapter.replaceContent(initialContent ?? result.content, currentFilename, () => {
                     if (loadId === activeLoad) {
                         setFileModified(true);
                         frontendLog("debug", "editor.changed", { editor: editorName, state: state().status });

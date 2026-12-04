@@ -64,7 +64,7 @@ export function EditorTextView(props: EditorTextViewProps): JSX.Element {
     const [selectedTab, setSelectedTab] = createSignal("search");
     const { t } = useI18N();
     const {
-        main: { basepath, showAppMessage },
+        main: { basepath, getNewFileContent, showAppMessage },
         editor: {
             reloadFile,
             setPrintFile,
@@ -180,7 +180,7 @@ export function EditorTextView(props: EditorTextViewProps): JSX.Element {
             viewEdited = false;
         },
     };
-    const { state } = createFileEditorController("EditorTextView", adapter, textFileStorage);
+    const { state } = createFileEditorController("EditorTextView", adapter, textFileStorage, getNewFileContent);
     const ready = (): boolean => !disposed && state().status === "ready" && !switching();
     const viewActive = (): boolean => Boolean(props.view) && !sourceMode() && !error() && !viewError() && !emptyMessage();
     const error = (): string | null => {

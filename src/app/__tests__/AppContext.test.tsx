@@ -85,6 +85,19 @@ describe("AppProvider workspace changes", () => {
         return context;
     };
 
+    it("scopes initial content to the navigated file and workspace", async () => {
+        const { main } = renderProvider();
+        await main.loadFilename("README.md", "# Workspace\n");
+        expect(main.filename()).toBe("README.md");
+        expect(main.getNewFileContent("/workspace", "README.md")).toBe("# Workspace\n");
+        expect(main.getNewFileContent("/workspace", "other.md")).toBeUndefined();
+        expect(main.getNewFileContent("/other", "README.md")).toBeUndefined();
+
+        await main.loadFilename("other.md");
+        await main.loadFilename("README.md");
+        expect(main.getNewFileContent("/workspace", "README.md")).toBeUndefined();
+    });
+
     it("persists folder sorting and restores it when the app provider is recreated", () => {
         window.localStorage.removeItem("plunibio.folderSort");
         const context = renderProvider();

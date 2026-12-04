@@ -156,7 +156,11 @@ describe("EditorFolder", () => {
             content === undefined ? ["list_directory"] : ["list_directory", "read_file"]
         );
         card.querySelector("button")!.click();
-        expect(loadFilenameMock).toHaveBeenCalledWith("README.md");
+        expect(loadFilenameMock).toHaveBeenCalledWith(
+            "README.md",
+            '---\ntitle: notes\ndescription: ""\ntags: []\n---\n\n# notes\n'
+        );
+        expect(invokeMock).not.toHaveBeenCalledWith("create_file", expect.anything());
     });
 
     it("shows a local spinner and keeps README.md accessible while its properties load", async () => {
@@ -176,7 +180,7 @@ describe("EditorFolder", () => {
         const card = status.parentElement!;
         expect(card.querySelector("h1, p, ul")).toBeNull();
         card.querySelector("button")!.click();
-        expect(loadFilenameMock).toHaveBeenCalledWith("README.md");
+        expect(loadFilenameMock).toHaveBeenCalledWith("README.md", expect.any(String));
 
         finishRead({ content: "---\ntitle: Atlas\n---" });
         await vi.waitFor(() => expect(card.querySelector("h1")?.textContent).toBe("Atlas"));

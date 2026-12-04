@@ -80,6 +80,7 @@ describe("createFileEditorController", () => {
                 filename,
                 setFilename,
                 loadFilename: vi.fn(() => Promise.resolve()),
+                getNewFileContent: () => undefined,
                 loadFilenameAfterMutation: vi.fn(() => Promise.resolve()),
                 renameEntry: () => null,
                 setRenameEntry: vi.fn(),
@@ -143,6 +144,33 @@ describe("createFileEditorController", () => {
         dispose?.();
         dispose = undefined;
         localizationState.revision = null;
+    });
+
+    it.each([
+        { isNew: true, expected: "# Workspace\n" },
+        { isNew: false, expected: "" },
+    ])("uses initial content only for a new file (isNew: $isNew)", async ({ isNew, expected }) => {
+        const adapter: FileEditorAdapter = {
+            getContent: vi.fn(() => Promise.resolve(expected)),
+            replaceContent: vi.fn(() => Promise.resolve()),
+            destroy: vi.fn(),
+        };
+        const storage: FileEditorStorage<string> = {
+            read: vi.fn(() => Promise.resolve({ content: "", isNew })),
+            write: vi.fn(() => Promise.resolve()),
+        };
+        const getNewFileContent = vi.fn(() => "# Workspace\n");
+
+        createRoot((rootDispose) => {
+            dispose = rootDispose;
+            createFileEditorController("TestEditor", adapter, storage, getNewFileContent);
+        });
+
+        await vi.waitFor(() => expect(saveFile).not.toBeNull());
+        expect(adapter.replaceContent).toHaveBeenCalledWith(expected, "notes.md", expect.any(Function));
+        expect(getNewFileContent).toHaveBeenCalledTimes(isNew ? 1 : 0);
+        expect(appContext.editor.fileModified()).toBe(isNew);
+        expect(storage.write).not.toHaveBeenCalled();
     });
 
     it("focuses the editor after the initial load and a reload", async () => {

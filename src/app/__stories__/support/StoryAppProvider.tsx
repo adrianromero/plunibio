@@ -31,6 +31,7 @@ type StoryAppProviderProps = {
 export function StoryAppProvider(props: StoryAppProviderProps): JSX.Element {
     const [basepath, setBasepath] = createSignal(props.basepath ?? "/home/adrian/documents");
     const [filename, setFilename] = createSignal(props.filename ?? "notes/example.md");
+    let newFileDraft: { basepath: string; filename: string; content: string } | undefined;
     const [onunload, setOnunloadSignal] = createSignal<OnunloadHandler | null>(null);
     const [renameEntry, setRenameEntrySignal] = createSignal<RenameEntryHandler | null>(null);
     const [fileModified, setFileModified] = createSignal(props.modified ?? false);
@@ -98,11 +99,19 @@ export function StoryAppProvider(props: StoryAppProviderProps): JSX.Element {
             showAbout: () => undefined,
             filename,
             setFilename,
-            loadFilename: async (nextFilename) => {
+            loadFilename: async (nextFilename, initialContent) => {
+                newFileDraft = initialContent === undefined
+                    ? undefined
+                    : { basepath: basepath(), filename: nextFilename, content: initialContent };
                 setFilename(nextFilename);
             },
+            getNewFileContent: (draftBasepath, draftFilename) =>
+                newFileDraft?.basepath === draftBasepath && newFileDraft.filename === draftFilename
+                    ? newFileDraft.content
+                    : undefined,
             loadFilenameAfterMutation: async (nextFilename) => {
                 setOnunload(null);
+                newFileDraft = undefined;
                 setFilename(nextFilename);
             },
             renameEntry,
